@@ -219,7 +219,7 @@ header .syncInd.warn{color:#ffb74d;font-weight:700}
 <header>
   <img class="hIcon" src="apple-touch-icon.png" alt="">
   <div class="ttl" id="hTitle">カレンダー</div>
-  <div class="sub" id="hSub">家計簿 v0.3.34（端末内保存＋スプレッドシート自動バックアップ）</div>
+  <div class="sub" id="hSub">家計簿 v0.3.34（試用版・端末内保存）</div>
   <div class="syncInd" id="syncInd" aria-live="polite"></div>
 </header>
 
@@ -423,8 +423,8 @@ header .syncInd.warn{color:#ffb74d;font-weight:700}
     <button class="btn" id="btnAddCatIn" type="button">収入カテゴリーを追加</button>
   </div>
 
-  <div class="sHead">スプレッドシート同期</div>
-  <div class="card">
+  <div class="sHead" style="display:none">スプレッドシート同期</div>
+  <div class="card" style="display:none">
     <div class="fRow"><label>同期URL</label><input type="text" id="syncUrl" placeholder="GASのウェブアプリURL"></div>
     <div class="fRow"><label>合言葉</label><input type="text" id="syncToken" placeholder="GASと同じ合言葉"></div>
     <div class="fRow fRowChk"><label>自動</label><input type="checkbox" id="syncAuto" style="width:22px;height:22px"></div>
@@ -466,8 +466,8 @@ var bootNotice=null;      /* 起動後に帯で知らせる文言（null=なし�
 var bootRestorePending=false; /* 両世代とも壊れ、同期設定があるため、起動後にクラウド復元を試みる */
 var saveFailed=false;
 var MSG_ROLLBACK="予期しない終了をしたため、前の状態に戻しました";
-var DEFAULT_CATS_OUT=["食費","日用品","交通費","衣服","美容院","病院","薬代","立替","家賃","貯金","投資","サブスク","娯楽","旅行","その他"];
-var DEFAULT_CATS_IN=["給料","年金","その他","立替","繰越","フリマ","投資取り崩し"];
+var DEFAULT_CATS_OUT=["食費","日用品","交通費","衣服","医療","娯楽","その他"];
+var DEFAULT_CATS_IN=["給料","その他"];
 function seedFixed(){return [];}
 function defaultState(){return {
  entries:[],fixed:seedFixed(),fixedGen:{},
@@ -935,6 +935,7 @@ var _foodCycCache={};
    days（今日より後の日々）は foodAllocFor の配分先で、base とは別。
    v0.3.33-b: 月末の実際の残高が入っている月の日は、対象日数と記録日数（input）の両方から外す。付け忘れた食費は差額に含まれているので、数えると二重に引く */
 function foodCycleInfo(cs){
+ if(!S.entries||S.entries.length===0)return{start:cs,end:addDays(nextPaydayStr(cs),-1),days:[],base:0,input:0,total:0};
  var cov=foodCoveredDates();
  var today=todayStr();
  var oldest=oldestEntryDate();
